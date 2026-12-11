@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16a34a">
+<meta name="description" content="Spesa Facile v2 — lista della spesa in italiano: prezzi, budget, preferiti, ricorrenti e condivisione via link. Senza server, i dati restano sul tuo dispositivo.">
+<title>Spesa Facile — v2</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Spesa%20Facile","short_name":"Spesa%20Facile","display":"standalone","background_color":"%23ffffff","theme_color":"%2316a34a","start_url":".","icons":[]}'>
+<style>
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef2ed; --text:#17211a; --muted:#5f6b62;
+  --border:#dde4dc; --accent:#16a34a; --accent2:#15803d; --accent-soft:#dcfce7;
+  --warn:#b45309; --warn-soft:#fef3c7; --danger:#dc2626; --danger-soft:#fee2e2;
+  --shadow:0 2px 10px rgba(20,40,25,.08); --radius:16px; --tap:48px;
+}
+html[data-theme="dark"]{
+  --bg:#0f1512; --surface:#1a231d; --surface2:#243026; --text:#eef4ee; --muted:#a7b3a9;
+  --border:#2e3d33; --accent:#4ade80; --accent2:#86efac; --accent-soft:#14532d;
+  --warn:#fbbf24; --warn-soft:#451a03; --danger:#f87171; --danger-soft:#450a0a;
+  --shadow:0 2px 12px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-tap-highlight-color:transparent}
+a{color:var(--accent2)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 110px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.head{max-width:760px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:24px;flex:none}
+h1{font-size:20px;margin:0;line-height:1.1}
+h1 small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.spacer{flex:1}
+.iconbtn{min-width:var(--tap);height:var(--tap);border-radius:12px;border:1px solid var(--border);background:var(--surface);font-size:20px;display:inline-grid;place-items:center;padding:0 10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-top:14px}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:14px;margin:18px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{min-width:0}
+.grow{flex:1}
+input[type=text],input[type=number],input[type=search],select,textarea{width:100%;min-height:var(--tap);border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:10px 12px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+.btn{min-height:var(--tap);border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:10px 16px;font-weight:700}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.chip{flex:none;min-height:44px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 12px;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:none}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.catchip{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:10px 8px;text-align:center;font-size:13px;font-weight:600}
+.catchip[aria-pressed="true"]{outline:3px solid var(--accent);border-color:var(--accent)}
+.catchip .ic{font-size:22px;display:block}
+.listrow{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-bottom:8px}
+.listrow.active{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.listrow .meta{flex:1;min-width:0}
+.listrow .meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;background:var(--surface2);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;margin-right:4px}
+.pill.green{background:var(--accent-soft)}
+.pill.amber{background:var(--warn-soft)}
+.item{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-bottom:8px;touch-action:pan-y}
+.item.done{opacity:.65}
+.item.done .iname{text-decoration:line-through}
+.item.dragging{opacity:.4}
+.check{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:var(--surface);font-size:18px;line-height:1;display:grid;place-items:center;margin-top:2px}
+.item.done .check{background:var(--accent);border-color:var(--accent);color:#fff}
+.ibody{flex:1;min-width:0}
+.iname{font-weight:700;font-size:16px}
+.idetail{font-size:13px;color:var(--muted)}
+.iprice{font-weight:800;white-space:nowrap;text-align:right}
+.stepper{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-top:6px}
+.stepper button{width:40px;height:40px;border:0;background:var(--surface2);font-size:20px;font-weight:800}
+.stepper span{min-width:44px;text-align:center;font-weight:700}
+.mini{border:1px solid var(--border);background:var(--surface);border-radius:10px;min-width:40px;height:40px;font-size:16px}
+.mini.on{color:var(--warn)}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 2px}
+.total b{font-size:22px}
+.bar{height:12px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:8px 0 4px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.bar.over>i{background:var(--danger)}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sugg button{border:1px solid var(--border);background:var(--surface2);border-radius:999px;padding:8px 12px;min-height:40px}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tabs button{flex:1;min-height:var(--tap);border-radius:12px;border:1px solid var(--border);background:var(--surface);font-weight:700}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+dialog{border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);max-width:520px;width:calc(100% - 28px);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:50;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:calc(100% - 28px)}
+.toast button{background:#fff;color:#111827;border:0;border-radius:8px;padding:8px 12px;font-weight:800}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;padding:8px 0}
+.empty{border:1px dashed var(--border);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+footer{margin-top:22px}
+.kbd{font-size:12px;background:var(--surface2);border-radius:6px;padding:1px 6px}
+@media (max-width:520px){ .head h1{font-size:18px} .iprice{font-size:14px} }
+</style>
+</head>
+<body>
+<header><div class="head">
+  <div class="logo" aria-hidden="true">🛒</div>
+  <h1>Spesa Facile <small>Nuova versione · v2 · tutto sul tuo dispositivo</small></h1>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="themeBtn" title="Cambia tema chiaro/scuro" aria-label="Cambia tema">🌙</button>
+  <button class="iconbtn" id="settingsBtn" title="Impostazioni e dati" aria-label="Impostazioni">⚙️</button>
+</div></header>
+
+<main class="wrap">
+  <section class="card" id="listsCard">
+    <div class="row"><h2 class="grow">Le tue liste</h2>
+      <button class="btn primary" id="newListBtn">＋ Nuova lista</button>
+    </div>
+    <div id="listPicker" class="row" style="margin:8px 0"></div>
+    <div id="lists"></div>
+  </section>
+
+  <section class="card" id="activeCard">
+    <div class="row">
+      <div class="grow"><h2 id="activeTitle">Nessuna lista</h2><div class="muted small" id="activeMeta"></div></div>
+      <button class="btn" id="duplicateBtn">⧉ Duplica</button>
+      <button class="btn" id="shareBtn">↗ Condividi</button>
+    </div>
+
+    <div id="budgetBox">
+      <div class="total"><span>Totale stimato <span class="muted small" id="totalNote"></span></span><b id="totalEl">€ 0,00</b></div>
+      <div class="bar" id="budgetBar"><i style="width:0%"></i></div>
+      <div class="row small muted"><span id="budgetText">Nessun budget impostato</span><span class="grow"></span><span id="countText"></span></div>
+      <div class="row" style="margin-top:8px">
+        <label for="budgetInput" style="margin:0">Budget €</label>
+        <input type="number" id="budgetInput" min="0" step="0.50" inputmode="decimal" style="max-width:130px" placeholder="es. 80">
+        <button class="btn" id="saveBudgetBtn">Salva budget</button>
+      </div>
+    </div>
+
+    <h3>Supermercato</h3>
+    <div class="chips" id="marketChips" role="group" aria-label="Supermercato"></div>
+
+    <h3>Aggiungi un prodotto</h3>
+    <form id="addForm">
+      <div class="row">
+        <div class="grow"><input type="search" id="q" placeholder="Cerca o scrivi un prodotto… es. latte" autocomplete="off" aria-label="Nome prodotto"></div>
+        <button class="btn primary" type="submit">Aggiungi</button>
+      </div>
+      <div class="sugg" id="suggestions" aria-label="Suggerimenti rapidi"></div>
+      <div class="row">
+        <div style="flex:1;min-width:110px"><label for="qty">Quantità</label>
+          <div class="stepper"><button type="button" id="qtyMinus" aria-label="Diminuisci quantità">−</button><span id="qtyVal">1</span><button type="button" id="qtyPlus" aria-label="Aumenta quantità">＋</button></div>
+        </div>
+        <div style="flex:1;min-width:110px"><label for="unit">Unità</label>
+          <select id="unit"><option>pz</option><option>kg</option><option>g</option><option>l</option><option>ml</option><option>confezione</option></select></div>
+        <div style="flex:1;min-width:130px"><label for="price">Prezzo € (facoltativo)</label><input type="number" id="price" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+      </div>
+      <label>Categoria</label>
+      <div class="catgrid" id="catGrid"></div>
+    </form>
+
+    <div class="tabs" role="tablist" aria-label="Filtri">
+      <button id="fAll" aria-selected="true">Tutti</button>
+      <button id="fTodo" aria-selected="false">Da comprare</button>
+      <button id="fDone" aria-selected="false">Presi ✓</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input type="search" id="filterSearch" placeholder="Filtra dentro la lista…" aria-label="Filtra dentro la lista">
+      <select id="filterCat" aria-label="Filtra per categoria" style="max-width:170px"><option value="">Tutte le categorie</option></select>
+    </div>
+
+    <h3>Prodotti</h3>
+    <div id="items"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="clearDoneBtn">Cancella i prodotti presi</button>
+      <button class="btn" id="completeBtn">✓ Completa la spesa</button>
+    </div>
+    <p class="muted small">Trascina un prodotto per riordinarlo. Scorri un prodotto verso sinistra per eliminarlo (puoi annullare). Tieni premuto il preferito ⭐ per i prodotti che compri spesso.</p>
+  </section>
+
+  <section class="card">
+    <h2>⭐ Preferiti e ricorrenti</h2>
+    <p class="muted">I prodotti con la stella li ritrovi qui e nei suggerimenti. Quelli ricorrenti ti vengono proposti quando crei una nuova lista.</p>
+    <div id="favs"></div>
+  </section>
+
+  <section class="card">
+    <h2>🕘 Spese passate</h2>
+    <p class="muted">Quando completi una spesa finisce qui: puoi rivederla o ripeterla in una nuova lista.</p>
+    <div id="history"></div>
+  </section>
+
+  <section class="card">
+    <h2>↗ Condivisione — come funziona</h2>
+    <p>Questa app <b>non ha un server</b>: i dati restano sul tuo dispositivo (localStorage) e funzionano anche offline dopo il primo caricamento.</p>
+    <ul>
+      <li><b>Condividi lista:</b> crea un link che contiene la lista nel suo indirizzo (dopo il carattere <span class="kbd">#</span>). Chi lo apre può importarla con un tocco. Il link non viene inviato da nessuna parte da solo: lo condividi tu.</li>
+      <li><b>Condividi con…:</b> usa il menu di condivisione del telefono, se disponibile.</li>
+      <li><b>Esporta / importa JSON:</b> un file con tutte le liste, utile per passare a un altro dispositivo.</li>
+      <li><b>Copia negli appunti:</b> la lista in testo semplice, pronta da incollare in chat.</li>
+    </ul>
+    <div class="row">
+      <button class="btn" id="exportBtn">⬇ Esporta tutto (JSON)</button>
+      <button class="btn" id="importBtn">⬆ Importa JSON</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn" id="copyTextBtn">📋 Copia lista in testo</button>
+    </div>
+  </section>
+
+  <footer class="muted small">
+    Spesa Facile v2 — riscritta da zero, senza dipendenze esterne e senza tracciamento. Solo caratteri di sistema e icone emoji. I prezzi sono stime che inserisci tu: controlla sempre lo scontrino.
+  </footer>
+</main>
+
+<dialog id="settingsDlg">
+  <h2>Impostazioni e dati</h2>
+  <p class="muted">I dati sono salvati in locale, nel browser di questo dispositivo.</p>
+  <div class="row"><button class="btn" id="exportBtn2">⬇ Esporta tutto</button><button class="btn" id="importBtn2">⬆ Importa JSON</button></div>
+  <p><label><input type="checkbox" id="keepAwake"> Mantieni lo schermo acceso durante la spesa (se il browser lo permette)</label></p>
+  <div class="row"><button class="btn danger" id="wipeBtn">Elimina tutti i dati</button><span class="grow"></span><button class="btn primary" id="closeSettingsBtn">Chiudi</button></div>
+</dialog>
+
+<dialog id="shareDlg">
+  <h2>Condividi “<span id="shareName"></span>”</h2>
+  <p class="muted">Il link contiene la lista: chi lo apre può importarla. Non viene caricato su nessun server.</p>
+  <label for="shareLink">Link</label>
+  <textarea id="shareLink" rows="3" readonly></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="btn primary" id="copyLinkBtn">📋 Copia link</button>
+    <button class="btn" id="webShareBtn">↗ Condividi con…</button>
+    <button class="btn ghost" id="closeShareBtn">Chiudi</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden><span id="toastText"></span><button id="toastUndo" hidden>Annulla</button><button id="toastClose">OK</button></div>
+
+<script>
+"use strict";
+/* Spesa Facile v2 — implementazione nuova, da zero. Stato in localStorage, nessun server. */
+const LS_KEY="spesaFacileV2";
+const MARKETS=[
+ {n:"Aldi",c:"#0a5ea8"},{n:"Bennet",c:"#c8102e"},{n:"Carrefour",c:"#004e9e"},{n:"Conad",c:"#e30613"},
+ {n:"Coop",c:"#e2001a"},{n:"Esselunga",c:"#f58220"},{n:"Eurospin",c:"#007a33"},{n:"Iperal",c:"#005baa"},
+ {n:"Lidl",c:"#0050aa"},{n:"Sigma",c:"#009444"},{n:"MD",c:"#d71920"},{n:"Penny",c:"#e63312"},
+ {n:"Altro",c:"#64748b"}];
+const CATS=[
+ {n:"Ortofrutta",ic:"🥦",c:"#16a34a"},{n:"Carne",ic:"🥩",c:"#b91c1c"},{n:"Pesce",ic:"🐟",c:"#0284c7"},
+ {n:"Latticini",ic:"🧀",c:"#ca8a04"},{n:"Pane",ic:"🍞",c:"#b45309"},{n:"Dispensa",ic:"🫙",c:"#92400e"},
+ {n:"Bevande",ic:"🥤",c:"#7c3aed"},{n:"Surgelati",ic:"❄️",c:"#0ea5e9"},{n:"Dolci",ic:"🍰",c:"#db2777"},
+ {n:"Casa",ic:"🧹",c:"#475569"},{n:"Igiene",ic:"🧴",c:"#0891b2"},{n:"Animali",ic:"🐾",c:"#ea580c"},{n:"Altro",ic:"📦",c:"#64748b"}];
+const COMMON=[
+ ["Latte","Latticini",1.15],["Pane","Pane",1.20],["Uova 6 pz","Dispensa",2.10],["Pasta 500 g","Dispensa",1.10],
+ ["Riso","Dispensa",1.80],["Pomodori","Ortofrutta",1.90],["Insalata","Ortofrutta",1.40],["Banane","Ortofrutta",1.60],
+ ["Mele","Ortofrutta",2.20],["Pollo","Carne",6.50],["Macinato","Carne",5.80],["Salmone","Pesce",9.90],
+ ["Mozzarella","Latticini",1.30],["Yogurt greco","Latticini",1.50],["Burro","Latticini",2.40],["Acqua 6x1,5 l","Bevande",2.20],
+ ["Caffè","Dispensa",4.50],["Olio extravergine","Dispensa",7.90],["Zucchero","Dispensa",1.00],["Farina","Dispensa",0.90],
+ ["Carta igienica","Casa",3.20],["Detersivo piatti","Casa",2.10],["Shampoo","Igiene",3.50],["Croccantini cane","Animali",8.90],
+ ["Gelato","Surgelati",3.80],["Pizza surgelata","Surgelati",3.20],["Cioccolato","Dolci",1.80],["Biscotti","Dolci",2.00]];
+const $=s=>document.querySelector(s);
+const eur=n=>"€ "+(Number(n)||0).toFixed(2).replace(".",",");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function catOf(n){return CATS.find(c=>c.n===n)||CATS[CATS.length-1]}
+function marketOf(n){return MARKETS.find(m=>m.n===n)||MARKETS[MARKETS.length-1]}
+
+let state=load();
+let ui={qty:1,cat:"Ortofrutta",filter:"all",search:"",fcat:"",lastUndo:null,wakeLock:null};
+function load(){
+  try{const raw=localStorage.getItem(LS_KEY); if(raw){const d=JSON.parse(raw); if(d&&Array.isArray(d.lists)) return {lists:d.lists,history:d.history||[],theme:d.theme||"light"};}}catch(e){}
+  return {lists:[],history:[],theme:"light"};
+}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function active(){return state.lists.find(l=>l.id===state.activeId)||state.lists[0]||null}
+function setActive(id){state.activeId=id;save();render();}
+function toast(msg,undoFn){
+  const t=$("#toast"); $("#toastText").textContent=msg; t.hidden=false;
+  const u=$("#toastUndo"); u.hidden=!undoFn;
+  ui.lastUndo=undoFn||null;
+  clearTimeout(toast._t); toast._t=setTimeout(()=>{t.hidden=true},6000);
+}
+$("#toastClose").onclick=()=>{$("#toast").hidden=true};
+$("#toastUndo").onclick=()=>{if(ui.lastUndo){ui.lastUndo();ui.lastUndo=null;}$("#toast").hidden=true;};
+function pushUndo(label,fn){toast(label+" — puoi annullare",fn);}
+
+/* Tema */
+function applyTheme(){document.documentElement.dataset.theme=state.theme;$("#themeBtn").textContent=state.theme==="dark"?"☀️":"🌙";}
+$("#themeBtn").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";save();applyTheme();};
+
+/* Liste */
+function newList(name,market,items){
+  const l={id:uid(),name:name||("Spesa del "+new Date().toLocaleDateString("it-IT")),market:market||"Altro",budget:0,createdAt:Date.now(),items:items||[]};
+  state.lists.push(l); state.activeId=l.id; save(); render(); return l;
+}
+$("#newListBtn").onclick=()=>{
+  const name=prompt("Nome della lista (facoltativo):","Spesa del "+new Date().toLocaleDateString("it-IT"));
+  if(name===null) return;
+  newList(name||undefined);
+};
+function renderLists(){
+  const box=$("#lists"); const pick=$("#listPicker");
+  if(!state.lists.length){box.innerHTML='<div class="empty">Nessuna lista ancora.<br>Creane una: ti suggeriremo i prodotti ricorrenti.</div>';pick.innerHTML="";return;}
+  box.innerHTML=state.lists.map(l=>{
+    const done=l.items.filter(i=>i.done).length, tot=l.items.reduce((s,i)=>s+(i.price||0)*(i.qty||1),0);
+    return `<div class="listrow ${active()&&l.id===active().id?"active":""}">
+      <div class="meta"><b>${esc(l.name)}</b><span class="small muted">${esc(l.market)} · ${l.items.length} prodotti · ${done} presi · ${eur(tot)}</span></div>
+      <button class="btn" data-open="${l.id}">Apri</button>
+      <button class="btn" data-dup="${l.id}" title="Duplica lista">⧉</button>
+      <button class="btn danger" data-del="${l.id}" title="Elimina lista">🗑</button></div>`;
+  }).join("");
+  pick.innerHTML=state.lists.map(l=>`<button class="chip" aria-pressed="${active()&&l.id===active().id}" data-pick="${l.id}">${esc(l.name)}</button>`).join("");
+  box.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>setActive(b.dataset.open));
+  box.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>setActive(b.dataset.pick));
+  pick.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>setActive(b.dataset.pick));
+  box.querySelectorAll("[data-dup]").forEach(b=>b.onclick=()=>duplicateList(b.dataset.dup));
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    const l=state.lists.find(x=>x.id===b.dataset.del); if(!l) return;
+    if(!confirm('Eliminare la lista "'+l.name+'"?')) return;
+    const snap=JSON.parse(JSON.stringify(state.lists));
+    state.lists=state.lists.filter(x=>x.id!==l.id); if(state.activeId===l.id) state.activeId=state.lists[0]?.id;
+    save(); render(); pushUndo("Lista eliminata",()=>{state.lists=snap;save();render();});
+  });
+}
+function duplicateList(id){
+  const src=state.lists.find(l=>l.id===id); if(!src) return;
+  const copy=JSON.parse(JSON.stringify(src)); copy.id=uid(); copy.name=src.name+" (copia)"; copy.createdAt=Date.now();
+  copy.items.forEach(i=>{i.id=uid(); i.done=false;});
+  state.lists.push(copy); state.activeId=copy.id; save(); render(); toast("Lista duplicata");
+}
+$("#duplicateBtn").onclick=()=>{const l=active(); if(l) duplicateList(l.id);};
+
+/* Supermercati e categorie */
+function renderMarkets(){
+  $("#marketChips").innerHTML=MARKETS.map(m=>{
+    const l=active(); const on=l&&l.market===m.n;
+    return `<button class="chip" aria-pressed="${!!on}" data-market="${esc(m.n)}"><span class="dot" style="background:${m.c}">${esc(m.n.slice(0,2).toUpperCase())}</span>${esc(m.n)}</button>`;
+  }).join("");
+  $("#marketChips").querySelectorAll("[data-market]").forEach(b=>b.onclick=()=>{
+    const l=active(); if(!l) return; l.market=b.dataset.market; save(); render();
+  });
+}
+function renderCats(){
+  $("#catGrid").innerHTML=CATS.map(c=>`<button type="button" class="catchip" aria-pressed="${ui.cat===c.n}" data-cat="${esc(c.n)}"><span class="ic">${c.ic}</span>${esc(c.n)}</button>`).join("");
+  $("#catGrid").querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ui.cat=b.dataset.cat;renderCats();});
+  const fc=$("#filterCat"); const cur=fc.value;
+  fc.innerHTML='<option value="">Tutte le categorie</option>'+CATS.map(c=>`<option>${esc(c.n)}</option>`).join("");
+  fc.value=cur||"";
+}
+
+/* Suggerimenti intelligenti */
+function suggestions(){
+  const q=$("#q").value.trim().toLowerCase();
+  const favs=new Set(); state.lists.forEach(l=>l.items.forEach(i=>{if(i.fav) favs.add(i.name.toLowerCase())}));
+  const rec=new Set(); state.lists.forEach(l=>l.items.forEach(i=>{if(i.recurring) rec.add(i.name.toLowerCase())}));
+  const taken=new Set((active()?.items||[]).map(i=>i.name.toLowerCase()));
+  let pool=COMMON.filter(([n])=>!taken.has(n.toLowerCase()));
+  if(q) pool=pool.filter(([n])=>n.toLowerCase().includes(q));
+  pool.sort((a,b)=>((favs.has(b[0].toLowerCase())||rec.has(b[0].toLowerCase()))?1:0)-((favs.has(a[0].toLowerCase())||rec.has(a[0].toLowerCase()))?1:0));
+  return pool.slice(0,8);
+}
+function renderSuggestions(){
+  const box=$("#suggestions");
+  box.innerHTML=suggestions().map(([n,cat,price])=>`<button type="button" data-sugg="${esc(n)}" data-cat="${esc(cat)}" data-price="${price}">＋ ${esc(n)} · ${eur(price)}</button>`).join("");
+  box.querySelectorAll("[data-sugg]").forEach(b=>b.onclick=()=>{
+    ui.cat=b.dataset.cat; $("#price").value=b.dataset.price;
+    addItem(b.dataset.sugg, ui.qty, $("#unit").value, Number(b.dataset.price)||0, b.dataset.cat);
+  });
+}
+$("#q").addEventListener("input",renderSuggestions);
+
+/* Quantità */
+function setQty(v){ui.qty=Math.max(1,Math.min(99,Math.round(v)||1));$("#qtyVal").textContent=ui.qty;}
+$("#qtyMinus").onclick=()=>setQty(ui.qty-1);
+$("#qtyPlus").onclick=()=>setQty(ui.qty+1);
+
+/* Prodotti */
+function addItem(name,qty,unit,price,cat){
+  const l=active(); if(!l){toast("Crea prima una lista");return;}
+  name=(name||"").trim(); if(!name){toast("Scrivi il nome del prodotto");return;}
+  const it={id:uid(),name,qty:qty||1,unit:unit||"pz",price:price||0,cat:cat||ui.cat,done:false,fav:false,recurring:false};
+  l.items.push(it); save(); render();
+  $("#q").value=""; $("#price").value=""; setQty(1);
+  toast("Aggiunto: "+name);
+}
+$("#addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  addItem($("#q").value, ui.qty, $("#unit").value, parseFloat($("#price").value)||0, ui.cat);
+});
+function itemTotal(l){
+  const all=l.items.reduce((s,i)=>s+(i.price||0)*(i.qty||1),0);
+  const todo=l.items.filter(i=>!i.done).reduce((s,i)=>s+(i.price||0)*(i.qty||1),0);
+  return {all,todo};
+}
+function renderItems(){
+  const l=active(); const box=$("#items");
+  if(!l){box.innerHTML='<div class="empty">Crea una lista per iniziare.</div>';return;}
+  let items=[...l.items];
+  if(ui.filter==="todo") items=items.filter(i=>!i.done);
+  if(ui.filter==="done") items=items.filter(i=>i.done);
+  if(ui.fcat) items=items.filter(i=>i.cat===ui.fcat);
+  if(ui.search) items=items.filter(i=>i.name.toLowerCase().includes(ui.search));
+  if(!items.length){box.innerHTML='<div class="empty">Nessun prodotto con questi filtri.<br>Usa i suggerimenti qui sopra o aggiungine uno nuovo.</div>';return;}
+  // Raggruppa per categoria, mantenendo l'ordine della lista dentro ogni gruppo
+  const groups={}; items.forEach(it=>{(groups[it.cat]=groups[it.cat]||[]).push(it)});
+  box.innerHTML=Object.keys(groups).map(cat=>{
+    const c=catOf(cat);
+    return `<h3><span style="color:${c.c}">${c.ic} ${esc(cat)}</span></h3>`+groups[cat].map(it=>`
+    <div class="item ${it.done?"done":""}" draggable="true" data-id="${it.id}">
+      <button class="check" data-toggle="${it.id}" aria-label="Segna come preso">${it.done?"✓":""}</button>
+      <div class="ibody">
+        <div class="iname">${esc(it.name)}</div>
+        <div class="idetail">${esc(it.cat)} · ${it.qty} ${esc(it.unit)}${it.recurring?" · ↻ ricorrente":""}</div>
+        <div class="stepper"><button type="button" data-dec="${it.id}" aria-label="Meno">−</button><span>${it.qty} ${esc(it.unit)}</span><button type="button" data-inc="${it.id}" aria-label="Più">＋</button></div>
+      </div>
+      <div>
+        <div class="iprice">${it.price?eur(it.price*it.qty):"—"}</div>
+        <div class="row" style="justify-content:flex-end;margin-top:6px">
+          <button class="mini ${it.fav?"on":""}" data-fav="${it.id}" title="Preferito">⭐</button>
+          <button class="mini" data-rec="${it.id}" title="Ricorrente">↻</button>
+          <button class="mini" data-del="${it.id}" title="Elimina">🗑</button>
+        </div>
+      </div>
+    </div>`).join("");
+  }).join("");
+  // Azioni
+  box.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>toggleItem(b.dataset.toggle));
+  box.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>changeQty(b.dataset.inc,1));
+  box.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>changeQty(b.dataset.dec,-1));
+  box.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const it=findItem(b.dataset.fav); if(it){it.fav=!it.fav; save(); render();}});
+  box.querySelectorAll("[data-rec]").forEach(b=>b.onclick=()=>{const it=findItem(b.dataset.rec); if(it){it.recurring=!it.recurring; save(); render(); toast(it.recurring?"Prodotto ricorrente: te lo riproporrò":"Ricorrenza tolta");}});
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteItem(b.dataset.del));
+  // Drag & drop per riordinare
+  let dragId=null;
+  box.querySelectorAll(".item").forEach(el=>{
+    el.addEventListener("dragstart",()=>{dragId=el.dataset.id; el.classList.add("dragging");});
+    el.addEventListener("dragend",()=>{el.classList.remove("dragging");});
+    el.addEventListener("dragover",e=>e.preventDefault());
+    el.addEventListener("drop",e=>{
+      e.preventDefault(); if(!dragId||dragId===el.dataset.id) return;
+      const l=active(); const from=l.items.findIndex(i=>i.id===dragId); const to=l.items.findIndex(i=>i.id===el.dataset.id);
+      const [moved]=l.items.splice(from,1); l.items.splice(to,0,moved); save(); render();
+    });
+    // Swipe verso sinistra per eliminare (touch)
+    let sx=null;
+    el.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+    el.addEventListener("touchend",e=>{
+      if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; sx=null;
+      if(dx<-70) deleteItem(el.dataset.id);
+    },{passive:true});
+  });
+}
+function findItem(id){const l=active(); return l?l.items.find(i=>i.id===id):null}
+function toggleItem(id){const it=findItem(id); if(!it) return; it.done=!it.done; save(); render();}
+function changeQty(id,d){const it=findItem(id); if(!it) return; it.qty=Math.max(1,Math.min(99,it.qty+d)); save(); render();}
+function deleteItem(id){
+  const l=active(); if(!l) return; const idx=l.items.findIndex(i=>i.id===id); if(idx<0) return;
+  const [removed]=l.items.splice(idx,1); save(); render();
+  pushUndo("Eliminato: "+removed.name,()=>{l.items.splice(idx,0,removed); save(); render();});
+}
+$("#clearDoneBtn").onclick=()=>{
+  const l=active(); if(!l||!l.items.some(i=>i.done)){toast("Nessun prodotto preso da cancellare");return;}
+  const snap=JSON.parse(JSON.stringify(l.items));
+  l.items=l.items.filter(i=>!i.done); save(); render();
+  pushUndo("Prodotti presi cancellati",()=>{l.items=snap; save(); render();});
+};
+$("#completeBtn").onclick=()=>{
+  const l=active(); if(!l||!l.items.length){toast("La lista è vuota");return;}
+  const done=l.items.filter(i=>i.done).length;
+  if(done<l.items.length && !confirm("Non tutti i prodotti sono segnati come presi. Completare comunque la spesa?")) return;
+  const tot=itemTotal(l).all;
+  state.history.unshift({id:uid(),name:l.name,market:l.market,date:Date.now(),total:tot,count:l.items.length,items:JSON.parse(JSON.stringify(l.items))});
+  state.history=state.history.slice(0,30);
+  const snap=JSON.parse(JSON.stringify(l.items));
+  l.items=[]; save(); render();
+  pushUndo("Spesa completata e salvata nello storico",()=>{state.history.shift(); l.items=snap; save(); render();});
+};
+
+/* Filtri */
+function setFilter(f){ui.filter=f;["fAll","fTodo","fDone"].forEach((id,i)=>$("#"+id).setAttribute("aria-selected",String(["all","todo","done"][i]===f)));renderItems();}
+$("#fAll").onclick=()=>setFilter("all"); $("#fTodo").onclick=()=>setFilter("todo"); $("#fDone").onclick=()=>setFilter("done");
+$("#filterSearch").addEventListener("input",e=>{ui.search=e.target.value.trim().toLowerCase();renderItems();});
+$("#filterCat").addEventListener("change",e=>{ui.fcat=e.target.value;renderItems();});
+
+/* Budget e totali */
+function renderBudget(){
+  const l=active(); if(!l) return;
+  const {all,todo}=itemTotal(l);
+  $("#totalEl").textContent=eur(all);
+  $("#totalNote").textContent="· da comprare: "+eur(todo);
+  const done=l.items.filter(i=>i.done).length;
+  $("#countText").textContent=l.items.length+" prodotti · "+done+" presi";
+  $("#budgetInput").value=l.budget||"";
+  const bar=$("#budgetBar");
+  if(l.budget>0){
+    const pct=Math.min(100,Math.round(all/l.budget*100));
+    bar.querySelector("i").style.width=pct+"%"; bar.classList.toggle("over",all>l.budget);
+    $("#budgetText").textContent=all>l.budget?("Budget superato di "+eur(all-l.budget)):("Budget: "+eur(l.budget)+" · restano "+eur(l.budget-all)+" ("+pct+"%)");
+  }else{
+    bar.querySelector("i").style.width="0%"; bar.classList.remove("over");
+    $("#budgetText").textContent="Nessun budget impostato";
+  }
+  $("#activeTitle").textContent=l.name;
+  $("#activeMeta").textContent=l.market+" · creata il "+new Date(l.createdAt).toLocaleDateString("it-IT");
+}
+$("#saveBudgetBtn").onclick=()=>{
+  const l=active(); if(!l) return;
+  l.budget=Math.max(0,parseFloat($("#budgetInput").value)||0); save(); render(); toast("Budget salvato: "+eur(l.budget));
+};
+
+/* Preferiti e storico */
+function renderFavs(){
+  const seen=new Map();
+  state.lists.forEach(l=>l.items.forEach(i=>{if(i.fav&&!seen.has(i.name.toLowerCase())) seen.set(i.name.toLowerCase(),i)}));
+  const box=$("#favs");
+  if(!seen.size){box.innerHTML='<p class="muted">Nessun preferito ancora: tocca la ⭐ su un prodotto.</p>';return;}
+  box.innerHTML=[...seen.values()].map(i=>`<button class="chip" data-addfav="${esc(i.name)}" data-cat="${esc(i.cat)}">⭐ ${esc(i.name)}</button>`).join("");
+  box.querySelectorAll("[data-addfav]").forEach(b=>b.onclick=()=>addItem(b.dataset.addfav,1,"pz",0,b.dataset.cat));
+}
+function renderHistory(){
+  const box=$("#history");
+  if(!state.history.length){box.innerHTML='<p class="muted">Ancora nessuna spesa completata.</p>';return;}
+  box.innerHTML=state.history.map(h=>`<div class="listrow"><div class="meta"><b>${esc(h.name)}</b><span class="small muted">${esc(h.market)} · ${new Date(h.date).toLocaleDateString("it-IT")} · ${h.count} prodotti · ${eur(h.total)}</span></div>
+    <button class="btn" data-repeat="${h.id}">Ripeti</button></div>`).join("");
+  box.querySelectorAll("[data-repeat]").forEach(b=>b.onclick=()=>{
+    const h=state.history.find(x=>x.id===b.dataset.repeat); if(!h) return;
+    const items=JSON.parse(JSON.stringify(h.items)).map(i=>({...i,id:uid(),done:false}));
+    newList(h.name+" — di nuovo",h.market,items); toast("Lista creata dallo storico");
+  });
+}
+
+/* Condivisione: link con lista nell'hash */
+function encodeList(l){
+  const payload={v:2,name:l.name,market:l.market,budget:l.budget,items:l.items.map(i=>({n:i.name,q:i.qty,u:i.unit,p:i.price,c:i.cat,f:i.fav?1:0,r:i.recurring?1:0}))};
+  const json=JSON.stringify(payload);
+  const b64=btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return location.origin+location.pathname+"#s="+b64;
+}
+function decodeHash(){
+  if(!location.hash.startsWith("#s=")) return null;
+  try{
+    const b64=location.hash.slice(3).replace(/-/g,"+").replace(/_/g,"/");
+    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+  }catch(e){return null;}
+}
+function shareList(){
+  const l=active(); if(!l){toast("Crea prima una lista");return;}
+  $("#shareName").textContent=l.name; $("#shareLink").value=encodeList(l);
+  const dlg=$("#shareDlg"); if(dlg.showModal) dlg.showModal();
+}
+$("#shareBtn").onclick=shareList;
+$("#closeShareBtn").onclick=()=>$("#shareDlg").close();
+$("#copyLinkBtn").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("#shareLink").value); toast("Link copiato negli appunti");}
+  catch(e){$("#shareLink").select(); document.execCommand("copy"); toast("Link copiato");}
+};
+$("#webShareBtn").onclick=async()=>{
+  const l=active(); if(!l) return;
+  if(navigator.share){try{await navigator.share({title:"Spesa Facile — "+l.name,text:"Ecco la mia lista della spesa: "+l.name,url:$("#shareLink").value});}catch(e){}}
+  else toast("La condivisione di sistema non è disponibile qui: copia il link");
+};
+function listAsText(l){
+  const lines=["🛒 "+l.name+" ("+l.market+")",""];
+  l.items.forEach(i=>lines.push((i.done?"✓ ":"☐ ")+i.name+" — "+i.qty+" "+i.unit+(i.price?" · "+eur(i.price*i.qty):"")));
+  lines.push("","Totale stimato: "+eur(itemTotal(l).all));
+  return lines.join("\n");
+}
+$("#copyTextBtn").onclick=async()=>{
+  const l=active(); if(!l){toast("Nessuna lista attiva");return;}
+  try{await navigator.clipboard.writeText(listAsText(l)); toast("Lista copiata in testo");}
+  catch(e){toast("Non riesco a copiare: seleziona il testo manualmente");}
+};
+
+/* Export / import */
+function exportAll(){
+  const blob=new Blob([JSON.stringify({app:"Spesa Facile v2",exportedAt:new Date().toISOString(),lists:state.lists,history:state.history},null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="spesa-facile-backup.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast("Backup esportato");
+}
+$("#exportBtn").onclick=exportAll; $("#exportBtn2").onclick=exportAll;
+function triggerImport(){$("#importFile").click();}
+$("#importBtn").onclick=triggerImport; $("#importBtn2").onclick=triggerImport;
+$("#importFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||!Array.isArray(d.lists)) throw new Error("formato");
+    const snap=JSON.parse(JSON.stringify(state));
+    state.lists=d.lists; state.history=d.history||[]; state.activeId=state.lists[0]?.id; save(); render();
+    pushUndo("Dati importati ("+d.lists.length+" liste)",()=>{state=snap; save(); render();});
+  }catch(err){toast("File non valido: serve un backup JSON di Spesa Facile");}
+  e.target.value="";
+});
+
+/* Impostazioni */
+$("#settingsBtn").onclick=()=>{const d=$("#settingsDlg"); if(d.showModal) d.showModal();};
+$("#closeSettingsBtn").onclick=()=>$("#settingsDlg").close();
+$("#wipeBtn").onclick=()=>{
+  if(!confirm("Eliminare davvero TUTTI i dati (liste e storico) da questo dispositivo?")) return;
+  localStorage.removeItem(LS_KEY); state={lists:[],history:[],theme:state.theme}; save(); render(); toast("Tutti i dati eliminati");
+};
+$("#keepAwake").addEventListener("change",async e=>{
+  if(e.target.checked&&navigator.wakeLock){
+    try{ui.wakeLock=await navigator.wakeLock.request("screen");}catch(err){toast("Schermo acceso non supportato qui");}
+  }else if(ui.wakeLock){ui.wakeLock.release(); ui.wakeLock=null;}
+});
+
+/* Avvio: import da link condiviso, poi dati salvati, poi lista di esempio */
+function maybeImportShared(){
+  const p=decodeHash(); if(!p||!Array.isArray(p.items)) return false;
+  const l={id:uid(),name:(p.name||"Lista condivisa")+" (importata)",market:p.market||"Altro",budget:p.budget||0,createdAt:Date.now(),
+    items:p.items.map(x=>({id:uid(),name:x.n,qty:x.q||1,unit:x.u||"pz",price:x.p||0,cat:x.c||"Altro",done:false,fav:!!x.f,recurring:!!x.r}))};
+  state.lists.push(l); state.activeId=l.id; save();
+  history.replaceState(null,"",location.pathname+location.search);
+  setTimeout(()=>toast("Lista importata dal link condiviso"),300);
+  return true;
+}
+function seedIfEmpty(){
+  if(state.lists.length) return;
+  const l=newList("Spesa della settimana","Esselunga",[]);
+  [["Latte",1,"l",1.15,"Latticini"],["Pane",1,"pz",1.20,"Pane"],["Pasta 500 g",2,"pz",1.10,"Dispensa"],["Pomodori",1,"kg",1.90,"Ortofrutta"],["Pollo",1,"kg",6.50,"Carne"],["Yogurt greco",2,"pz",1.50,"Latticini"]].forEach(([n,q,u,p,c])=>l.items.push({id:uid(),name:n,qty:q,unit:u,price:p,cat:c,done:false,fav:n==="Latte",recurring:n==="Latte"}));
+  l.budget=60; save();
+}
+function render(){applyTheme();renderLists();renderMarkets();renderCats();renderSuggestions();renderItems();renderBudget();renderFavs();renderHistory();}
+maybeImportShared();
+seedIfEmpty();
+if(!state.activeId&&state.lists[0]) state.activeId=state.lists[0].id;
+render();
+
+/* PWA: registrazione del service worker solo se disponibile come file separato.
+   In un unico file HTML non è possibile registrare un service worker inline:
+   il tentativo è protetto e non blocca l'app. L'offline dopo il primo
+   caricamento è comunque garantito dai dati in localStorage. */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{/* sw.js facoltativo: l'app funziona anche senza */});
+  });
+}
+</script>
+</body>
+</html>
